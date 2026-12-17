@@ -16,19 +16,21 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
 TEST = '--test' in sys.argv
+URL = 'https://github.com/' + (ROOT / 'REPO').read_text(encoding='utf-8').strip()
 
 NO_HONOR_HEADER = '''-- No Honor {version}: Jason and Lucia always have the Professional criminal
 -- profile, GTA VI's honor system. Killing someone, or anything else the game
 -- counts against them, never changes it, and their breaking points
 -- (Irredeemable included) are cleared. A VISE Luau script for GTA VI 1.0.2.1.
 --
--- F4 > Extensions & Custom Menus > No Honor switches it off and shows the
--- profiles. vise.log lines start with "no honor: ". With Honor Editor
+-- VISE Menu (Insert or F4) > Extensions & Custom Menus > No Honor switches it
+-- off and shows the profiles. vise.log lines start with "no honor: ". With Honor Editor
 -- installed too, Honor Editor decides and No Honor waits.
 --
--- By noburu (Fluxer: noburu#5904). https://github.com/noburuboer/gta6-no-honor
+-- By noburu (Fluxer: noburu#5904). {url}
 
 local EDITION = "no_honor"
+local VERSION = "{version}"
 
 -- Settings: what the mod starts with. The menu's switch, once used, wins (it
 -- is remembered).
@@ -44,12 +46,13 @@ EDITOR_HEADER = '''-- Honor Editor {version}: pick Jason's and Lucia's criminal 
 -- Irredeemable, or the game's own. Killing no longer changes a picked profile.
 -- A VISE Luau script for GTA VI 1.0.2.1.
 --
--- F4 > Extensions & Custom Menus > Honor Editor: click a character to pick
--- the next profile. vise.log lines start with "honor editor: ".
+-- VISE Menu (Insert or F4) > Extensions & Custom Menus > Honor Editor: click a
+-- character to pick the next profile. vise.log lines start with "honor editor: ".
 --
--- By noburu (Fluxer: noburu#5904). https://github.com/noburuboer/gta6-no-honor
+-- By noburu (Fluxer: noburu#5904). {url}
 
 local EDITION = "editor"
+local VERSION = "{version}"
 
 -- Settings: what the mod starts with. The menu's choices, once used, win
 -- (they are remembered).
@@ -73,8 +76,10 @@ EASY_README = '''# {name} {version}: Easy Setup
 
 1. Extract this ZIP (right-click it, then Extract All).
 2. Double-click **Install {name}.cmd**.
-3. Pick your runner when the setup asks. It finds VODKA, Larp, GIMZZY, Darner, Foxhound, ReVIctory and the other runners VISE supports, wherever your launcher keeps them. **B** picks another folder and **A** installs into every runner it found. You can also drop the runner's folder onto the .cmd.
-4. Start the game. A notice says {name} is on.
+3. Pick your runner when the setup asks. It finds the 45+ runners VISE supports (VODKA, VODKA-RDNA, LarpCity / CNF-Larp, Larp-AMD, VIctory-Bogdy, GIMZZY, ReVive, DarlingLucia, Clancy, JustCity, Kestrel-Next, ...), wherever your launcher keeps them, and VISE for Kelvaroq. **B** picks another folder and **A** installs into every runner it found. You can also drop the runner's folder onto the .cmd.
+4. Start the game. A notice says {name} is on. **VISE Menu** (Insert or F4) > **Extensions & Custom Menus** > **{name}** has its switches.
+
+On Linux (VIctory-xmem, PengVIn): install VISE with its own `Install-VISE.sh`, then run `./install-linux.sh` from this folder.
 
 ## What the setup does
 
@@ -88,9 +93,11 @@ Run the setup again to update VISE. **Uninstall {name}.cmd** removes the mod; VI
 
 Windows may show "Windows protected your PC" because the file came from the internet. Click **More info**, then **Run anyway**. `setup.ps1` is plain text if you want to read it first.
 
+Kelvaroq loads VISE as a script hook instead (VISE's `docs/kelvaroq.md`). The setup finds that hook's folder and puts the mod in its `scripts` folder; it does not install VISE there.
+
 Without the setup: install VISE, then copy `scripts/{file}` into the `scripts` folder next to your runner's exe.
 
-By **noburu** (Fluxer: noburu#5904): https://github.com/noburuboer/gta6-no-honor
+By **noburu** (Fluxer: noburu#5904): {url}
 '''
 
 MODS = [
@@ -107,7 +114,7 @@ MODS = [
             'name': 'No Honor',
             'description': "Jason and Lucia always have the Professional criminal profile (GTA VI's honor system). "
                            'Killing never changes it, and breaking points (Irredeemable included) are cleared. '
-                           'Switch it off in F4 > Extensions & Custom Menus > No Honor.',
+                           'Switch it off in VISE Menu (Insert or F4) > Extensions & Custom Menus > No Honor.',
         },
     },
     {
@@ -122,7 +129,7 @@ MODS = [
             'name': 'Honor Editor',
             'description': "Pick Jason's and Lucia's criminal profile (GTA VI's honor system): Professional, Hardened, "
                            "Violent, Psycho, Irredeemable or the game's own. The mod holds what you pick. "
-                           'F4 > Extensions & Custom Menus > Honor Editor.',
+                           'VISE Menu (Insert or F4) > Extensions & Custom Menus > Honor Editor.',
         },
     },
 ]
@@ -165,6 +172,15 @@ def check_structure(path: pathlib.Path) -> None:
     assert not stack and not brackets and not thens, f'{path}: unbalanced {stack} {brackets} {thens}'
 
 
+def linux_info(path: str) -> zipfile.ZipInfo:
+    """A ZIP entry that unzip and most Linux archive tools extract as executable (rwxr-xr-x)."""
+    info = zipfile.ZipInfo(path, date_time=(2026, 1, 1, 0, 0, 0))
+    info.external_attr = (0o100755 << 16)
+    info.create_system = 3
+    info.compress_type = zipfile.ZIP_DEFLATED
+    return info
+
+
 def main() -> None:
     body = (ROOT / 'src' / 'honor.luau').read_text(encoding='utf-8')
     dist = ROOT / 'dist'
@@ -172,7 +188,7 @@ def main() -> None:
     for mod in MODS:
         if mod['dir'] != ONLY:
             continue
-        header = mod['header'].format(version=VERSION, test_tools='true' if TEST else 'false')
+        header = mod['header'].format(version=VERSION, test_tools='true' if TEST else 'false', url=URL)
         out_dir = ROOT
         script = out_dir / 'scripts' / mod['file']
         script.parent.mkdir(parents=True, exist_ok=True)
@@ -192,6 +208,12 @@ def main() -> None:
             'hotkeys': {},
         }
         (out_dir / 'mods.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
+        other = next(m for m in MODS if m is not mod)
+        name = mod['manifest']['name']
+        linux = (ROOT / 'setup' / 'install-linux.sh.in').read_text(encoding='utf-8')
+        for key, value in (('{name}', name), ('{file}', mod['file']), ('{other}', other['file']), ('{together}', mod['together'])):
+            linux = linux.replace(key, value)
+        assert '{' + 'name}' not in linux and chr(13) not in linux
         suffix = '-test' if TEST else ''
         zip_path = dist / f"{mod['zip']}-{VERSION}{suffix}.zip"
         with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -199,11 +221,10 @@ def main() -> None:
             z.write(ROOT / 'package' / 'README.md', 'README.md')
             z.write(script, f"scripts/{mod['file']}")
             z.write(ROOT / 'LICENSE', 'LICENSE')
+            z.writestr(linux_info('install-linux.sh'), linux)
         print(f'{zip_path.relative_to(ROOT)}  ({script.stat().st_size} bytes of script)')
 
         # Easy Setup: one folder with the two launchers, the PowerShell setup, its settings and the script.
-        other = next(m for m in MODS if m is not mod)
-        name = mod['manifest']['name']
         setup_json = {
             'name': name,
             'version': VERSION,
@@ -225,8 +246,9 @@ def main() -> None:
             z.writestr(top + 'setup.ps1', setup_ps1.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
             z.writestr(top + 'setup.json', json.dumps(setup_json, indent=2) + '\n')
             z.write(script, top + f"scripts/{mod['file']}")
-            z.writestr(top + 'README.md', EASY_README.format(name=name, version=VERSION, tagline=mod['tagline'], file=mod['file']))
+            z.writestr(top + 'README.md', EASY_README.format(name=name, version=VERSION, tagline=mod['tagline'], file=mod['file'], url=URL))
             z.write(ROOT / 'LICENSE', top + 'LICENSE')
+            z.writestr(linux_info(top + 'install-linux.sh'), linux)
         print(f'{easy_path.relative_to(ROOT)}')
 
     # The release's checksums: the Easy Setup reads them to find a newer release of the mod.
