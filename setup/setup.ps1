@@ -2,9 +2,11 @@
 Easy Setup for a GTA VI honor mod (No Honor or Honor Editor). setup.json beside this file names the mod.
 
 What it does, in order:
-  1. Finds your GTA VI runner (vodka.exe, larp.exe, GIMZZY, Darner, Foxhound, ReVIctory and the other runners
-     VISE supports), wherever your launcher keeps it, or lets you pick its folder.
-  2. Installs or updates VISE, the mod loader. It reads the newest release's SHA256SUMS.txt from
+  1. Finds your GTA VI runner (the 45+ runners VISE supports: VODKA, LarpCity / CNF-Larp, Larp-AMD, VIctory-Bogdy,
+     GIMZZY, ReVive, DarlingLucia, Clancy, JustCity, ...), wherever your launcher keeps it (VODKA, AmericasLauncher,
+     VIctory-Bogdy, Ignition, XSEmu, VILauncher, ViceLauncher, ...), or a VISE for Kelvaroq hook folder, or lets you
+     pick the folder.
+  2. Installs or updates VISE, the mod loader (not for Kelvaroq, whose VISE hook has a bundle of its own). It reads the newest release's SHA256SUMS.txt from
      github.com/letilav0/VISE, downloads that release's Windows runner bundle, checks its SHA-256 against the list
      and runs VISE's own installer for the folder (Install-VISE.cmd /install "<folder>").
   3. Copies the mod's script into the folder's scripts\ (the newest release of the mod when setup.json names its
@@ -40,19 +42,34 @@ $LogFile = Join-Path $Here 'setup.log'
 $Work = Join-Path ([System.IO.Path]::GetTempPath()) 'gta6-honor-mods-setup'
 $ViseLatest = 'https://github.com/letilav0/VISE/releases/latest/download/'
 
-# The runners VISE supports, by their exe names (VISE's own installer uses the same list).
-$RunnerExes = @('larp*.exe', 'scarlett*.exe', 'thanos*.exe', 'kittygasm*.exe', 'dilih*.exe', 'jaxe*.exe', 'vodka*.exe',
-    'gimzzy*.exe', 'minixs*.exe', 'darner*.exe', 'victory*.exe', 'oceandrive*.exe', 'vesper.exe', 'revictory.exe',
-    'foxhound.exe', 'ditto.exe', 'xmem.exe', 'xmem-win.exe', 'vice.exe')
+# The runners VISE supports, by their exe names: the list of VISE 0.7's own installer (Install-VISE.cmd).
+$RunnerExes = @('larp*.exe', 'cnf-larp*.exe', 'aura*.exe', 'scarlett*.exe', 'thanos*.exe', 'kittygasm*.exe', 'dilih*.exe',
+    'jaxe*.exe', 'sousa*.exe', 'vodka*.exe', 'gimzzy*.exe', 'gimmzy*.exe', 'minixs*.exe', 'minivi*.exe', 'darner*.exe',
+    'victory*.exe', 'oceandrive*.exe', 'revictory*.exe', 'nvictory*.exe', 'bandaid.exe', 'clancy.exe', 'ctavi.exe',
+    'darlinglucia.exe', 'fatality.exe', 'flint-vi*.exe', 'justcity.exe', 'kestrel-next.exe', 'kovak.exe', 'leila.exe',
+    'leonida.exe', 'palmline.exe', 'pengvin*.exe', 'port.exe', 'ravana.exe', 'revive-runtime.exe', 'sixmoon.exe',
+    'vivid.exe', 'xcl.exe', 'whiskey.exe', 'vice-tay.exe', 'vesper*.exe', 'foxhound.exe', 'ditto.exe', 'xmem.exe',
+    'xmem-win.exe', 'vice.exe')
+# Exes beside a runner that are not one: launchers, installers, updaters, tools (VISE's list too, by name without .exe).
+$NotRunner = @('*setup*', '*install*', 'unins*', '*crash*', '*updat*', '*launcher*', '*helper*', 'vc_redist*',
+    'build-script-*', 'game_*', 'gta6', 'gtavi', 'ignition', 'xsemu', 'revive', 'larpgpufixer', 'dxc', 'cargo', 'rustc')
+# Where a runner sits inside its package or launcher folder.
+$RunnerSubfolders = @('bin', 'engine', 'runtime', 'release', 'dist', 'fast', 'diag', 'app', 'game', 'larp\bin',
+    'vodka\bin', 'target\release', 'target\dist', 'target\x86_64-pc-windows-msvc\release', 'runtime\target\release')
+# VISE for Kelvaroq: Kelvaroq loads VISE as a script hook kept in a folder of its own, not beside a runner.
+$KelvaroqHook = 'vise_kelvaroq_hook.dll'
 # Folder names worth a deeper look: launchers keep their builds a few levels down.
-$Hints = @('*larp*', '*vodka*', '*gimzzy*', '*ignition*', '*americas*', '*cnf*', '*launcher*', '*runner*', '*gta*',
-    '*vise*', '*victory*', '*foxhound*', '*darner*', '*vesper*', '*minixs*', '*jaxe*', '*dilih*', '*ditto*', '*thanos*',
-    '*kittygasm*', '*scarlett*', '*oceandrive*', '*xmem*', '*leonida*', '*vice*', '*mods*', 'builds', 'runners',
-    'sources', 'versions', 'bin', 'games', 'modding', 'emulators')
+$Hints = @('*larp*', '*vodka*', '*gimzzy*', '*gimmzy*', '*ignition*', '*americas*', '*cnf*', '*launcher*', '*runner*',
+    '*gta*', '*vise*', '*victory*', '*kelvaroq*', '*xsemu*', '*leonida*', '*mods*', 'cgbj*', 'sandbar*', 'slaktarnvi*',
+    'whiplash*', 'smoothlarp*', 'delusion*', 'project*', 'revive*', 'hitman-v7*', 'longroad*', 'kilo-nvidia*',
+    'cool_fox*', 'oldwolf*', 'razda4a*', 'builds', 'runners', 'sources', 'versions', 'ports', 'target', 'bin', 'games',
+    'modding', 'emulators', '*xmem*', '*jaxe*') +
+    @($RunnerExes | ForEach-Object { $_.Substring(0, $_.Length - 4).TrimEnd('*') } | Where-Object { $_.Length -ge 5 } | ForEach-Object { '*' + $_ + '*' })
 # Folders that never hold a runner and take long to walk.
 $Skip = @('Microsoft', 'Packages', 'Temp', 'Google', 'Mozilla', 'NVIDIA', 'NVIDIA Corporation', 'npm-cache', 'pip',
     'JetBrains', 'CrashDumps', 'D3DSCache', 'ConnectedDevicesPlatform', 'Comms', 'Windows', 'Program Files',
-    'Program Files (x86)', 'ProgramData', '$Recycle.Bin', 'System Volume Information', 'node_modules', '.git')
+    'Program Files (x86)', 'ProgramData', '$Recycle.Bin', 'System Volume Information', 'node_modules', '.git',
+    'Users', 'Windows.old', 'PerfLogs', 'Recovery', '$WinREAgent', 'WindowsApps', 'WpSystem', 'deps', 'incremental')
 
 function Write-Log([string]$Text) {
     try { [System.IO.File]::AppendAllText($LogFile, ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $Text) + [Environment]::NewLine) } catch { }
@@ -81,25 +98,53 @@ function Get-Sha256([string]$Path) {
 # ---------------------------------------------------------------------------
 # Runners
 
+function Test-RunnerName([string]$Name) {
+    if (Test-Like ([System.IO.Path]::GetFileNameWithoutExtension($Name)) $NotRunner) { return $false }
+    return (Test-Like $Name $RunnerExes)
+}
+
+function Test-HasGameFiles([string]$Dir) {
+    if ([System.IO.File]::Exists((Join-Path $Dir 'game_scarlett_master.exe'))) { return $true }
+    try { foreach ($f in [System.IO.Directory]::EnumerateFiles($Dir, '*.rpf')) { return $true } } catch { }
+    return $false
+}
+
+function Test-IsKelvaroqHook([string]$Dir) {
+    return [System.IO.File]::Exists((Join-Path $Dir $KelvaroqHook))
+}
+
+# The runner exes in a folder: known names, or the one exe of a renamed runner that VISE is already installed beside.
 function Get-RunnerExes([string]$Dir) {
-    $names = New-Object System.Collections.Generic.List[string]
+    $known = New-Object System.Collections.Generic.List[string]
+    $other = New-Object System.Collections.Generic.List[string]
     try {
         foreach ($f in [System.IO.Directory]::EnumerateFiles($Dir, '*.exe')) {
             $n = [System.IO.Path]::GetFileName($f)
-            if (Test-Like $n $RunnerExes) { $names.Add($n) }
+            if (Test-RunnerName $n) { $known.Add($n) }
+            elseif (-not (Test-Like ([System.IO.Path]::GetFileNameWithoutExtension($n)) $NotRunner)) { $other.Add($n) }
         }
     } catch { }
-    return $names.ToArray()
+    if ($known.Count -gt 0) { return $known.ToArray() }
+    if ($other.Count -eq 1 -and [System.IO.File]::Exists((Join-Path $Dir 'vise_core.dll')) -and -not (Test-HasGameFiles $Dir)) {
+        return $other.ToArray()
+    }
+    return @()
 }
 
-# The runner folder for a folder or an exe: the folder itself, or its bin\ (GIMZZY, CNF-Larp).
+function Test-IsTarget([string]$Dir) {
+    return ((Test-IsKelvaroqHook $Dir) -or @(Get-RunnerExes $Dir).Count -gt 0)
+}
+
+# The folder to install into for a folder or an exe: the runner's folder (also inside a package or launcher folder:
+# bin\, target\release\, ...), or a VISE for Kelvaroq hook folder.
 function Resolve-Runner([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($Path)) { return $null }
     try { $p = [System.IO.Path]::GetFullPath($Path.Trim().Trim('"')) } catch { return $null }
     if ([System.IO.File]::Exists($p)) { $p = [System.IO.Path]::GetDirectoryName($p) }
     if (-not [System.IO.Directory]::Exists($p)) { return $null }
-    foreach ($d in @($p, (Join-Path $p 'bin'), (Join-Path $p 'larp\bin'), (Join-Path $p 'vodka\bin'))) {
-        if ([System.IO.Directory]::Exists($d) -and @(Get-RunnerExes $d).Count -gt 0) { return $d.TrimEnd('\') }
+    foreach ($sub in @('') + $RunnerSubfolders) {
+        $d = if ($sub) { Join-Path $p $sub } else { $p }
+        if ([System.IO.Directory]::Exists($d) -and (Test-IsTarget $d)) { return $d.TrimEnd('\') }
     }
     return $null
 }
@@ -107,6 +152,33 @@ function Resolve-Runner([string]$Path) {
 function Get-ViseVersion([string]$Dir) {
     if (-not [System.IO.File]::Exists((Join-Path $Dir 'vise_core.dll'))) { return '' }
     try { return [string](Get-Content -LiteralPath (Join-Path $Dir 'vise-bundle.json') -Raw | ConvertFrom-Json).version } catch { return '?' }
+}
+
+# The VISE for Kelvaroq hooks Kelvaroq's settings name (its Mods page > Script hooks).
+function Get-KelvaroqHookDirs {
+    $dirs = New-Object System.Collections.Generic.List[string]
+    $settings = Join-Path $env:APPDATA 'Kelvaroq\settings'
+    $files = @()
+    if ([System.IO.File]::Exists($settings)) { $files = @($settings) }
+    elseif ([System.IO.Directory]::Exists($settings)) {
+        try { $files = @([System.IO.Directory]::GetFiles($settings, '*', [System.IO.SearchOption]::AllDirectories)) } catch { }
+    }
+    foreach ($f in $files) {
+        $text = ''
+        try { $text = [System.IO.File]::ReadAllText($f) } catch { continue }
+        foreach ($m in [regex]::Matches($text, '[A-Za-z]:(?:\\\\|\\|/)[^"\r\n<>|]*?' + [regex]::Escape($KelvaroqHook))) {
+            $path = $m.Value.Replace('\\', '\').Replace('/', '\')
+            $dirs.Add([System.IO.Path]::GetDirectoryName($path))
+        }
+    }
+    return $dirs.ToArray()
+}
+
+function Test-KelvaroqInstalled {
+    foreach ($root in @($env:APPDATA, $env:LOCALAPPDATA)) {
+        if ($root -and [System.IO.Directory]::Exists((Join-Path $root 'Kelvaroq'))) { return $true }
+    }
+    return $false
 }
 
 function Find-Runners {
@@ -120,9 +192,10 @@ function Find-Runners {
         $key = $dir.ToLowerInvariant()
         if ($seen.ContainsKey($key)) { return }
         $seen[$key] = $true
+        $kelvaroq = Test-IsKelvaroqHook $dir
         [void]$found.Add([pscustomobject]@{
                 Dir    = $dir
-                Exes   = (@(Get-RunnerExes $dir) -join ', ')
+                Exes   = $(if ($kelvaroq) { 'VISE for Kelvaroq' } else { @(Get-RunnerExes $dir) -join ', ' })
                 Where  = $Where
                 Vise   = (Get-ViseVersion $dir)
                 HasMod = [System.IO.File]::Exists((Join-Path $dir ('scripts\' + $Mod.file)))
@@ -139,7 +212,7 @@ function Find-Runners {
             $dir = [string]$item[0]
             $level = [int]$item[1]
             $hinted = [bool]$item[2]
-            if (@(Get-RunnerExes $dir).Count -gt 0) { & $add $dir $Where }
+            if (Test-IsTarget $dir) { & $add $dir $Where }
             $limit = if ($hinted) { $Deep } else { $Depth }
             if ($level -ge $limit) { continue }
             $subs = @()
@@ -154,7 +227,7 @@ function Find-Runners {
 
     # 1. A runner running now.
     foreach ($p in [System.Diagnostics.Process]::GetProcesses()) {
-        if (-not (Test-Like ($p.ProcessName + '.exe') $RunnerExes)) { continue }
+        if (-not (Test-RunnerName ($p.ProcessName + '.exe'))) { continue }
         try { & $add ([System.IO.Path]::GetDirectoryName($p.MainModule.FileName)) 'running now' } catch { }
     }
     # 2. Runners a launcher's settings name.
@@ -162,29 +235,48 @@ function Find-Runners {
     if ([System.IO.File]::Exists($vodkaCfg)) {
         try { & $add ([string](Get-Content -LiteralPath $vodkaCfg -Raw | ConvertFrom-Json).paths.larpExe) 'VODKA launcher' } catch { }
     }
-    $americasCfg = Join-Path $env:LOCALAPPDATA 'AmericasLauncher\config.json'
-    if ([System.IO.File]::Exists($americasCfg)) {
-        try {
-            $custom = [string](Get-Content -LiteralPath $americasCfg -Raw | ConvertFrom-Json).CustomRunnersDir
-            & $walk (Join-Path $custom 'sources') 2 2 'AmericasLauncher' 3000
-        } catch { }
+    foreach ($d in @(Get-KelvaroqHookDirs)) { & $add $d 'Kelvaroq' }
+    $bogdy = Join-Path $env:LOCALAPPDATA 'VIctoryBogdy\launcher\versions'
+    if ([System.IO.Directory]::Exists($bogdy)) {
+        try { foreach ($v in [System.IO.Directory]::GetDirectories($bogdy)) { & $add $v 'VIctory-Bogdy Launcher' } } catch { }
     }
+    $settingsDirs = @(
+        @('AmericasLauncher\config.json', 'CustomRunnersDir', 'sources'),
+        @('VILauncher\settings.json', 'install_dir', 'target'),
+        @('ViceLauncher\settings.json', 'WorkspaceRoot', '')
+    )
+    foreach ($s in $settingsDirs) {
+        foreach ($root in @($env:LOCALAPPDATA, $env:APPDATA)) {
+            $cfg = Join-Path $root $s[0]
+            if (-not [System.IO.File]::Exists($cfg)) { continue }
+            try {
+                $custom = [string](Get-Content -LiteralPath $cfg -Raw | ConvertFrom-Json).($s[1])
+                if ($custom) { & $walk $(if ($s[2]) { Join-Path $custom $s[2] } else { $custom }) 3 5 ([System.IO.Path]::GetDirectoryName($s[0])) 3000 }
+            } catch { }
+        }
+    }
+    if ($env:XSEMU_RUNNERS_DIR) { & $walk $env:XSEMU_RUNNERS_DIR 3 5 'XSEmu' 3000 }
     # 3. Launchers' own folders under AppData, then your Desktop, Downloads and Documents.
-    & $walk $env:LOCALAPPDATA 1 4 'AppData' 5000
-    & $walk $env:APPDATA 1 4 'AppData' 6000
+    & $walk $env:LOCALAPPDATA 1 5 'AppData' 5000
+    & $walk (Join-Path $env:LOCALAPPDATA 'Programs') 1 5 'AppData' 5500
+    & $walk $env:APPDATA 1 5 'AppData' 6500
     foreach ($root in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:USERPROFILE 'Downloads'), [Environment]::GetFolderPath('MyDocuments'))) {
         & $walk $root 2 4 'your folders' 8000
     }
-    # 4. Folders on your drives whose names hint at a runner (C:\Games\..., D:\GTA6\...).
+    & $walk $env:USERPROFILE 1 5 'your folders' 8500
+    # 4. Your drives: first folders whose names hint at a runner (C:\Games\..., D:\GTA6\...), then every folder three
+    #    levels down (D:\Stuff\GTA things\VODKA), a few seconds a drive.
     foreach ($drive in [System.IO.DriveInfo]::GetDrives()) {
         if ($drive.DriveType -ne [System.IO.DriveType]::Fixed -or -not $drive.IsReady) { continue }
-        & $walk $drive.RootDirectory.FullName 0 4 ('drive ' + $drive.Name.TrimEnd('\')) 11000
+        $where = 'drive ' + $drive.Name.TrimEnd('\')
+        $until = $clock.ElapsedMilliseconds + 3000
         $subs = @()
         try { $subs = [System.IO.Directory]::GetDirectories($drive.RootDirectory.FullName) } catch { }
         foreach ($s in $subs) {
             $name = [System.IO.Path]::GetFileName($s)
-            if ((Test-Like $name $Hints) -and -not (Test-Like $name $Skip)) { & $walk $s 4 4 ('drive ' + $drive.Name.TrimEnd('\')) 11000 }
+            if ((Test-Like $name $Hints) -and -not (Test-Like $name $Skip)) { & $walk $s 4 4 $where $until }
         }
+        & $walk $drive.RootDirectory.FullName 3 5 $where $until
     }
     Write-Log ('searched for {0} ms, found {1}' -f $clock.ElapsedMilliseconds, $found.Count)
     return $found.ToArray()
@@ -208,14 +300,21 @@ function Read-RunnerFolder {
         }
         $dir = Resolve-Runner $picked
         if ($dir) { return $dir }
-        Note ("No runner (vodka.exe, larp.exe, ...) in $picked. Pick the folder its exe is in.")
+        Note (Get-NotRunnerText $picked)
     }
+}
+
+function Get-NotRunnerText([string]$Path) {
+    if ([System.IO.Directory]::Exists($Path) -and (Test-HasGameFiles $Path)) {
+        return "$Path holds the game's own files. Pick the folder of the runner that starts it (vodka.exe, larp.exe, victory.exe, ...)."
+    }
+    return "No GTA VI runner (vodka.exe, larp.exe, victory.exe, ...) or VISE for Kelvaroq in $Path. Pick the folder its exe is in."
 }
 
 function Select-Runners($Runners, [string]$Verb) {
     if ($Target) {
         $dir = Resolve-Runner $Target
-        if (-not $dir) { Bad ("No GTA VI runner (vodka.exe, larp.exe, ...) in $Target"); return @() }
+        if (-not $dir) { Bad (Get-NotRunnerText $Target); return @() }
         return @($dir)
     }
     if ($Runners.Count -eq 0) {
@@ -258,7 +357,7 @@ function Wait-Closed([string]$Dir) {
     while ($true) {
         $busy = @()
         foreach ($p in [System.Diagnostics.Process]::GetProcesses()) {
-            if (-not (Test-Like ($p.ProcessName + '.exe') $RunnerExes)) { continue }
+            if (-not (Test-RunnerName ($p.ProcessName + '.exe'))) { continue }
             $file = $null
             try { $file = $p.MainModule.FileName } catch { continue }
             if ($file -and $file.StartsWith($Dir + '\', [System.StringComparison]::OrdinalIgnoreCase)) { $busy += $p.ProcessName }
@@ -332,6 +431,11 @@ function Get-ViseInstaller {
 }
 
 function Install-Vise([string]$Dir) {
+    if (Test-IsKelvaroqHook $Dir) {
+        # VISE's runner installer puts an xinput1_4.dll proxy beside a runner; Kelvaroq loads VISE as a script hook instead.
+        Good ('VISE for Kelvaroq is here' + $(if (Get-ViseVersion $Dir) { ' (' + (Get-ViseVersion $Dir) + ')' } else { '' }) + '. Its updates come with its own bundle.')
+        return $true
+    }
     $have = Get-ViseVersion $Dir
     if (-not $ViseBundle -and $have) {
         $release = Get-ViseRelease
@@ -436,6 +540,10 @@ try {
         Step 'Looking for your GTA VI runner'
         $runners = @(Find-Runners)
         if ($runners.Count -gt 0) { Good ('Found ' + $runners.Count + ' runner folder(s).') }
+        if ((Test-KelvaroqInstalled) -and -not @($runners | Where-Object { $_.Exes -eq 'VISE for Kelvaroq' }).Count) {
+            Note 'Kelvaroq is installed. It loads VISE as a script hook: add VISE for Kelvaroq on its Mods page (Ctrl+3),'
+            Note 'see github.com/letilav0/VISE/blob/main/docs/kelvaroq.md, then run this setup again or pick the hook''s folder.'
+        }
     }
     if ($List) {
         foreach ($r in $runners) { Say ('   ' + $r.Dir + '  [' + $r.Exes + '; ' + $r.Where + $(if ($r.Vise) { '; VISE ' + $r.Vise } else { '' }) + $(if ($r.HasMod) { '; ' + $Mod.name + ' installed' } else { '' }) + ']') }
@@ -460,7 +568,7 @@ try {
     }
     if ($exitCode -eq 0) {
         Step 'Done'
-        Say ('   Start the game. A notice says ' + $Mod.name + ' is on; F4 > Extensions & Custom Menus > ' + $Mod.name + ' has its switches.') 'White'
+        Say ('   Start the game. A notice says ' + $Mod.name + ' is on. VISE Menu (Insert or F4) > Extensions & Custom Menus > ' + $Mod.name + ' has its switches.') 'White'
     }
 } catch {
     Bad $_.Exception.Message
