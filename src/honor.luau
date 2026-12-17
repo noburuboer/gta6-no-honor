@@ -285,7 +285,7 @@ local function find_levels(c: Character)
 end
 
 -- ---------------------------------------------------------------------------
--- The menu: F4 > Extensions & Custom Menus
+-- The menu: VISE Menu (Insert or F4) > Extensions & Custom Menus
 
 local played: Character? = nil -- the character played now, once known
 local find_played: () -> () -- below
@@ -447,11 +447,23 @@ if NO_HONOR then
 	end
 end
 
+-- "VISE 0.7.1 on windows", for the log: which VISE and system a report comes from.
+local function vise_text(): string
+	local ok_v, info = pcall(function()
+		return (vise :: any).version()
+	end)
+	local ok_p, platform = pcall(function()
+		return (vise :: any).platform()
+	end)
+	local version = if ok_v and type(info) == "table" and info.version ~= nil then tostring(info.version) else "?"
+	return "VISE " .. version .. " on " .. (if ok_p and platform ~= nil then tostring(platform) else "?")
+end
+
 local function start()
 	started = true
 	local ok, current = call(CURRENT_CHARACTER, "->u32")
-	log(string.format("%s %s; jason %s, lucia %s, playing as %s", MOD, if on then "on" else "off",
-		hex(jason.hash), hex(lucia.hash), if ok then hex(current) else "?"))
+	log(string.format("%s %s %s (%s); jason %s, lucia %s, playing as %s", MOD, VERSION, if on then "on" else "off",
+		vise_text(), hex(jason.hash), hex(lucia.hash), if ok then hex(current) else "?"))
 end
 
 -- The character played now (and a third story character, should the game have one).
@@ -529,9 +541,9 @@ vise.on_tick(function(dt: number)
 	if not greeted and played ~= nil and not screen_black() then
 		greeted = true
 		if NO_HONOR then
-			notice(MOD, "Jason and Lucia stay Professional. F4 > Extensions & Custom Menus to switch it off.", 6)
+			notice(MOD, "Jason and Lucia stay Professional. VISE Menu (Insert or F4) > Extensions & Custom Menus to switch it off.", 6)
 		else
-			notice(MOD, label_of(jason) .. "\n" .. label_of(lucia) .. "\nF4 > Extensions & Custom Menus to pick.", 6)
+			notice(MOD, label_of(jason) .. "\n" .. label_of(lucia) .. "\nVISE Menu (Insert or F4) > Extensions & Custom Menus to pick.", 6)
 		end
 	end
 end)
