@@ -2,7 +2,7 @@
 
 <h3 align="center">Kill whoever you want. Jason and Lucia stay Professional.</h3>
 
-<p align="center">A <a href="https://github.com/letilav0/VISE">VISE</a> mod for GTA VI's honor system, the <b>criminal profile</b>.<br>It works with every PC port runner VISE supports and comes with a one-click Easy Setup.</p>
+<p align="center">A <a href="https://github.com/letilav0/VISE">VISE</a> mod for GTA VI's honor system, the <b>criminal profile</b>.<br>It works on every PC port VISE supports (VODKA, LarpCity, Larp-AMD, VIctory-Bogdy, GIMZZY, ReVive, Kelvaroq, xmem on Linux, ...) and comes with a one-click Easy Setup.</p>
 
 <p align="center"><a href="https://github.com/noburuboer/gta6-no-honor/releases/latest"><b>Download the latest release</b></a></p>
 
@@ -31,6 +31,21 @@ Want to pick a different profile for each character yourself? Use **[Honor Edito
 
 In the game, a high score is good. Killing someone in front of witnesses lowers it, and the profile drops a step at −10, −40 and −70. The third breaking point makes the profile Irredeemable for good. No Honor holds both characters at the top.
 
+## Works with
+
+Every PC port VISE supports, with any launcher or none. All it needs is GTA VI **1.0.2.1** and [VISE](https://github.com/letilav0/VISE) (0.5 or newer; the Easy Setup installs the newest).
+
+| Port | Install |
+| --- | --- |
+| **VODKA**, **VODKA-RDNA** | Easy Setup, or VODKA's own **Mods › VISE** tab and the script by hand |
+| **LarpCity / CNF-Larp**, **Larp-AMD**, Smoothlarp, larp-more-better | Easy Setup (it picks the `bin` folder with `larp.exe`) |
+| **VIctory-Bogdy** | Easy Setup (it finds the version the VIctory-Bogdy Launcher uses) |
+| **GIMZZY**, **ReVive**, **DarlingLucia**, **Clancy**, **JustCity**, **Kestrel-Next**, Palmline, ReVIctory, Vesper, Darner, Foxhound and the other runners VISE knows | Easy Setup |
+| **Kelvaroq** | Add VISE for Kelvaroq as a script hook ([VISE's guide](https://github.com/letilav0/VISE/blob/main/docs/kelvaroq.md)), then the Easy Setup puts the mod beside the hook |
+| **VIctory-xmem / xmem**, **PengVIn** (Linux) | Install VISE with its `Install-VISE.sh`, then run `./install-linux.sh` from the release |
+
+The Easy Setup also looks where these launchers keep their builds: VODKA Launcher, AmericasLauncher, VIctory-Bogdy Launcher, Ignition, XSEmu, VILauncher, ViceLauncher, MiniXS Launcher and LARP Launcher. Tested in the game on VODKA; the other ports run the same VISE and the same game build.
+
 ## Install
 
 ### Easy Setup (recommended)
@@ -41,8 +56,8 @@ In the game, a high score is good. Killing someone in front of witnesses lowers 
 4. Pick your runner when the setup asks, then start the game.
 
 The setup:
-- finds your runner (VODKA, Larp, GIMZZY, Darner, Foxhound, ReVIctory and the others) wherever your launcher keeps it;
-- installs or updates [VISE](https://github.com/letilav0/VISE) from its official releases, after checking the download's SHA-256 against VISE's own list;
+- finds your runner (any of the ports above) wherever your launcher keeps it, or the VISE for Kelvaroq hook;
+- installs or updates [VISE](https://github.com/letilav0/VISE) from its official releases, after checking the download's SHA-256 against VISE's own list (not for Kelvaroq, whose VISE hook has its own bundle);
 - puts the mod in place.
 
 It needs no admin rights and changes nothing outside the runner's folder. **Uninstall No Honor.cmd** removes the mod again.
@@ -53,18 +68,22 @@ It needs no admin rights and changes nothing outside the runner's folder. **Unin
 
 1. Install VISE: download `VISE-Runner-Bundle-…-windows-x64.zip` from [its releases](https://github.com/letilav0/VISE/releases), extract it and run `Install-VISE.cmd`.
 2. Copy `scripts/no_honor.luau` from `NoHonor-….zip` into the `scripts` folder next to your runner's exe.
+   Kelvaroq: into the `scripts` folder beside `vise_kelvaroq_hook.dll`. Linux: `./install-linux.sh` does it for you.
 3. Start the game. A notice says No Honor is on.
 
 ## In the game
 
-Open **F4 › Extensions & Custom Menus › No Honor**:
+Open **VISE Menu** (**Insert**, or **F4** on older installs) › **Extensions & Custom Menus** › **No Honor**:
 - **Keep both Professional**: on or off. When it is off, the game's own system takes over from where the profile is.
 - **Show the profiles**: shows both characters' profile, score and breaking points.
 
 ## FAQ
 
 **Which launchers and builds does it work with?**
-All runners VISE supports, with any launcher or with none. All you need is GTA VI **1.0.2.1** and VISE.
+All ports VISE supports, with any launcher or with none: see [Works with](#works-with). All you need is GTA VI **1.0.2.1** and VISE.
+
+**I can't find the menu.**
+VISE 0.6 and newer open their menu with **Insert** (an older VISE that was updated keeps **F4**). On a controller: **LB + D-pad right**. Then **Extensions & Custom Menus**. `vise.log` beside your runner's exe has a line starting with `no honor: ` once the mod runs.
 
 **Does it change my save?**
 The game saves the Professional profile. If you uninstall the mod, your saves stay Professional and the game takes over from there.
@@ -89,7 +108,7 @@ Each story character's criminal profile is made of two numbers in the game's pla
 
 The score bands were measured in the game with its own level function. The character ids are `joaat("jason")` and `joaat("lucia")`.
 
-To build: `src/honor.luau` is the script body, which it shares with Honor Editor, and `setup/` holds the Easy Setup. `python tools/build.py` writes `scripts/no_honor.luau`, the release ZIPs and `SHA256SUMS.txt` to `dist/`.
+To build: `src/honor.luau` is the script body, which it shares with Honor Editor, and `setup/` holds the Easy Setup (`setup.ps1` for Windows, `install-linux.sh.in` for Linux). `python tools/build.py` writes `scripts/no_honor.luau`, the release ZIPs and `SHA256SUMS.txt` to `dist/`.
 
 ## Credits
 
