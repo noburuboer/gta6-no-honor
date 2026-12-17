@@ -7,12 +7,13 @@ This is a [VISE](https://github.com/letilav0/VISE) Luau script for GTA VI **1.0.
 ## Install
 
 1. Install VISE: run `Install-VISE.cmd` from its runner bundle. It goes next to your runner's exe.
+   Kelvaroq: add VISE for Kelvaroq as a script hook instead, and use the `scripts` folder beside the hook. Linux (VIctory-xmem, PengVIn): VISE's `Install-VISE.sh`, then `./install-linux.sh` from this archive copies the script.
 2. Copy `scripts/no_honor.luau` into the `scripts` folder next to that exe.
 3. Start the game. A notice says No Honor is on.
 
 ## Use
 
-Open **F4 › Extensions & Custom Menus › No Honor**:
+Open **VISE Menu (Insert or F4) › Extensions & Custom Menus › No Honor**:
 
 - **Keep both Professional**: on or off. When it is off, the game's own profile carries on from where it is.
 - **Show the profiles**: shows both characters' score, level and breaking points. These also go to `vise.log`.
