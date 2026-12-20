@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No Honor Downloads</title>
+<link rel="icon" href="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#150824;
+  --night-2:#22103a;
+  --violet:#3a1663;
+  --plum:#6b1f6e;
+  --magenta:#9b2c72;
+  --coral:#d9555a;
+  --sunset:#e8774f;
+  --sun:#f4a463;
+  --red:#ff3344;
+  --red-deep:#d9122a;
+  --ink:#1d0b24;
+  --cream:#ffe39a;
+  --horn:#f7a03a;
+  --gold:#ffd36b;
+  --white:#fff3fa;
+  --text:#f6e9f5;
+  --muted:#c7a9cf;
+  --card:rgba(29,11,36,.62);
+  --card-line:rgba(255,255,255,.09);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--night);
+  color:var(--text);
+  font-family:Barlow,system-ui,sans-serif;
+  font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+a{color:inherit}
+img{display:block}
+
+/* ---------- sky ---------- */
+.sky{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(180deg,#2a0f4d 0%,#190a2c 22%,#3b1658 52%,#7a2470 74%,#c8495f 90%,#e8774f 100%);
+  padding:0 16px 120px;
+}
+.sky::before{ /* soft glow top-right like the banner */
+  content:"";position:absolute;inset:-20% -10% auto auto;width:70vw;height:70vw;z-index:-2;
+  background:radial-gradient(closest-side,rgba(155,44,114,.45),transparent);
+}
+.sun{
+  position:absolute;z-index:-1;left:50%;bottom:calc(min(1100px,118vw) * -0.6);transform:translateX(-50%);
+  width:min(1100px,118vw);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#f6b071 0%,#e8774f 38%,#c4485d 70%);
+  opacity:.85;
+  -webkit-mask:linear-gradient(180deg,#000 0 62%,transparent 62% 64%,#000 64% 70%,transparent 70% 71.5%,#000 71.5% 76%,transparent 76% 77%,#000 77%);
+          mask:linear-gradient(180deg,#000 0 62%,transparent 62% 64%,#000 64% 70%,transparent 70% 71.5%,#000 71.5% 76%,transparent 76% 77%,#000 77%);
+}
+.palm{position:absolute;z-index:-1;bottom:0;color:#2a0d33;opacity:.75;width:clamp(140px,22vw,300px);pointer-events:none}
+.palm.l{left:-40px;transform:scaleX(-1)}
+.palm.r{right:-30px}
+.palm.r2{right:12vw;width:clamp(90px,12vw,170px);opacity:.45}
+.sky-fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--night));z-index:-1}
+
+/* ---------- top bar ---------- */
+.bar{
+  max-width:1160px;margin:0 auto;padding:18px 0;
+  display:flex;align-items:center;gap:14px;
+}
+.bar .logo{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 3px var(--ink),0 6px 18px rgba(0,0,0,.4)}
+.bar .name{font-family:Anton,sans-serif;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+.bar .name small{display:block;font-family:"Barlow Condensed";font-weight:700;font-size:13px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.bar .grow{flex:1}
+.live{
+  display:inline-flex;align-items:center;gap:9px;
+  background:rgba(29,11,36,.7);border:2px solid var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  padding:7px 14px 7px 11px;border-radius:999px;
+  font-family:"Barlow Condensed";font-weight:800;letter-spacing:1.5px;font-size:14px;text-transform:uppercase;
+  white-space:nowrap;
+}
+.live .dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,51,68,.7);animation:pulse 1.8s infinite}
+.live.err .dot{background:var(--gold);animation:none}
+.live .sub{color:var(--muted);font-weight:700;letter-spacing:1px}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,51,68,0)}100%{box-shadow:0 0 0 0 rgba(255,51,68,0)}}
+.gh{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  font-family:"Barlow Condensed";font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:14px;
+  padding:8px 14px;border-radius:999px;background:var(--white);color:var(--ink);
+  box-shadow:0 3px 0 var(--ink);transition:transform .15s ease,box-shadow .15s ease;
+}
+.gh:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
+.gh:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.gh svg{width:18px;height:18px}
+
+/* ---------- hero ---------- */
+.hero{max-width:1160px;margin:0 auto;text-align:center;padding:34px 0 0}
+.kicker{
+  font-family:"Barlow Condensed";font-weight:800;letter-spacing:6px;text-transform:uppercase;
+  color:var(--gold);font-size:clamp(16px,2.2vw,24px);margin:0 0 6px;
+  text-shadow:0 2px 0 var(--ink);
+}
+.headline{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);flex-wrap:wrap}
+.face-hero{width:clamp(56px,8vw,104px);filter:drop-shadow(0 0 22px rgba(255,211,107,.35));animation:bob 4s ease-in-out infinite}
+.face-hero.r{animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.stroke{
+  position:relative;isolation:isolate;display:inline-block;
+  font-family:Anton,Impact,sans-serif;text-transform:uppercase;line-height:1;letter-spacing:1px;
+  font-size:clamp(64px,13vw,168px);
+}
+.stroke::before{
+  content:attr(data-text);position:absolute;inset:0;z-index:-1;
+  color:var(--ink);-webkit-text-stroke:clamp(10px,1.6vw,20px) var(--ink);
+  text-shadow:0 clamp(5px,.9vw,11px) 0 var(--ink);
+}
+.stroke.red > span{
+  background:linear-gradient(180deg,#ff5a66 0%,#ff2e40 45%,#d9122a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+.stroke.white > span{
+  background:linear-gradient(180deg,#ffffff 0%,#fff0f7 60%,#f0d6e6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.bump{position:relative}
+.plus{
+  position:absolute;right:-8px;top:-6px;pointer-events:none;
+  font-family:Anton;font-size:clamp(22px,3vw,40px);color:var(--gold);
+  text-shadow:0 3px 0 var(--ink),0 0 18px rgba(255,211,107,.6);
+  animation:floatUp 2.4s ease-out forwards;
+}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.7)}12%{opacity:1;transform:translateY(0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+.tag{
+  font-family:"Barlow Condensed";font-weight:800;letter-spacing:4px;text-transform:uppercase;
+  color:#f1dbe9;font-size:clamp(15px,2vw,22px);margin:18px 0 0;text-shadow:0 2px 0 var(--ink);
+}
+
+/* milestone */
+.milestone{max-width:720px;margin:34px auto 0;text-align:left}
+.ms-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font-family:"Barlow Condensed";font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:15px;margin-bottom:8px}
+.ms-top b{color:var(--gold);font-size:18px}
+.track{
+  height:26px;border-radius:999px;background:rgba(29,11,36,.75);
+  border:3px solid var(--ink);overflow:hidden;position:relative;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.5);
+}
+.fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--magenta),var(--coral) 55%,var(--sun));
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.28);
+  transition:width 1.2s cubic-bezier(.2,.8,.2,1);
+  position:relative;
+}
+.fill::after{ /* moving sheen */
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);
+  background-size:220% 100%;animation:sheen 3.2s linear infinite;
+}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+.ms-face{position:absolute;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);transition:left 1.2s cubic-bezier(.2,.8,.2,1);z-index:2;filter:drop-shadow(0 2px 0 var(--ink))}
+.track-wrap{position:relative}
+.ms-sub{margin-top:8px;color:var(--muted);font-size:14px}
+
+/* ---------- content ---------- */
+main{max-width:1160px;margin:-70px auto 0;padding:0 16px 60px;position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.card{
+  background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);
+  box-shadow:inset 0 0 0 1px var(--card-line),0 10px 30px rgba(0,0,0,.35);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.stat{padding:16px 18px 18px;position:relative;overflow:hidden}
+.stat .lbl{font-family:"Barlow Condensed";font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.stat .val{font-family:Anton;font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin-top:6px;color:var(--white);font-variant-numeric:tabular-nums;text-shadow:0 3px 0 var(--ink)}
+.stat .hint{font-size:13px;color:var(--muted);margin-top:2px}
+.stat .ico{width:16px;height:16px;flex:none}
+.stat.hot .val{color:var(--gold)}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,119,79,.22),transparent)}
+
+h2{
+  font-family:Anton;text-transform:uppercase;letter-spacing:1px;font-weight:400;
+  font-size:clamp(26px,3.2vw,34px);margin:44px 0 14px;line-height:1;
+  display:flex;align-items:center;gap:12px;text-shadow:0 3px 0 var(--ink);
+}
+h2 .pill{font-family:"Barlow Condensed";font-weight:800;font-size:13px;letter-spacing:2px;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--muted);text-shadow:none}
+
+.duo{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.chart-card{padding:18px 18px 12px}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chart-head .big{font-family:Anton;font-size:30px;text-shadow:0 3px 0 var(--ink)}
+.chart-head .note{font-size:13px;color:var(--muted)}
+#chart{width:100%;height:220px;display:block;margin-top:8px}
+.chart-empty{fill:var(--muted);font-family:"Barlow Condensed";font-weight:700;letter-spacing:1.5px;font-size:15px;text-transform:uppercase}
+
+.feed-card{padding:18px;display:flex;flex-direction:column;min-height:300px}
+.feed-card h3{margin:0 0 10px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:15px;color:var(--muted)}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:260px}
+.feed li{
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;padding:8px 10px;animation:slideIn .45s cubic-bezier(.2,.8,.2,1);
+}
+.feed .n{font-family:Anton;color:var(--gold);font-size:20px;min-width:38px;text-align:center;text-shadow:0 2px 0 var(--ink)}
+.feed .f{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed .t{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.feed-empty{margin:auto;text-align:center;color:var(--muted);font-size:14px}
+.feed-empty img{width:64px;margin:0 auto 10px;opacity:.9;animation:bob 4s ease-in-out infinite}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* releases */
+.releases{display:grid;gap:14px}
+.rel{padding:20px;display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start}
+.rel-side .ver{font-family:Anton;font-size:40px;line-height:1;text-shadow:0 3px 0 var(--ink)}
+.rel-side .badge{display:inline-block;margin-top:8px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:2px;font-size:12px;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--red);color:var(--white);box-shadow:0 2px 0 var(--ink)}
+.rel-side .date{color:var(--muted);font-size:14px;margin-top:8px}
+.rel-side .sum{font-family:Anton;font-size:26px;margin-top:12px;color:var(--gold);text-shadow:0 2px 0 var(--ink)}
+.rel-side .sum span{display:block;font-family:"Barlow Condensed";font-weight:700;font-size:12px;letter-spacing:2px;color:var(--muted);text-shadow:none;text-transform:uppercase}
+.rel-title{font-weight:700;font-size:17px;margin:0 0 14px}
+.rel-title a{text-decoration:none}
+.rel-title a:hover{text-decoration:underline}
+.asset{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:12px}
+.asset .an{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.asset .an em{font-style:normal;font-family:"Barlow Condensed";font-weight:800;letter-spacing:1.5px;font-size:11px;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--muted)}
+.asset .an em.easy{background:rgba(255,211,107,.16);color:var(--gold)}
+.asset .ac{font-family:Anton;font-size:20px;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--ink)}
+.asset .ab{grid-column:1/-1;height:12px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden}
+.asset .ab i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--plum),var(--coral),var(--sun));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.asset.dim{opacity:.6}
+.asset.dim .ab i{background:rgba(199,169,207,.45)}
+.asset.flash .ac{animation:flash 1.4s ease-out}
+@keyframes flash{0%{color:var(--gold);transform:scale(1.25)}100%{color:inherit;transform:none}}
+
+/* faces strip */
+.faces{display:flex;justify-content:center;gap:clamp(10px,2.5vw,26px);margin-top:26px}
+.faces .fx{position:relative;width:clamp(40px,6vw,64px)}
+.faces .fx img{width:100%;filter:drop-shadow(0 3px 0 var(--ink))}
+.faces .fx.x img{opacity:.75;filter:grayscale(.15) drop-shadow(0 3px 0 var(--ink))}
+.faces .fx.x::after{content:"";position:absolute;left:-8%;right:-8%;top:50%;height:clamp(5px,.7vw,8px);background:var(--red);border-radius:9px;transform:rotate(-38deg);box-shadow:0 0 0 2px var(--ink)}
+
+footer{max-width:1160px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--text)}
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);
+  background:var(--ink);border:2px solid var(--gold);color:var(--white);
+  padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);
+}
+.toast img{width:28px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:980px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats .stat:first-child{grid-column:1/-1}
+  .duo{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .bar .name small{display:none}
+  .gh span{display:none}
+  .live .sub{display:none}
+  .rel{grid-template-columns:1fr;gap:12px}
+  .face-hero{display:none}
+  .sky{padding-bottom:110px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="sky">
+  <div class="sun"></div>
+  <svg class="palm l" viewBox="0 0 200 300" aria-hidden="true"><use href="#palm"/></svg>
+  <svg class="palm r2" viewBox="0 0 200 300" aria-hidden="true"><use href="#palm"/></svg>
+  <svg class="palm r" viewBox="0 0 200 300" aria-hidden="true"><use href="#palm"/></svg>
+  <div class="sky-fade"></div>
+
+  <header class="bar">
+    <img class="logo" src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/icon.png" alt="">
+    <div class="name"><span id="repoName">No Honor</span><small>GTA VI · by noburu</small></div>
+    <div class="grow"></div>
+    <div class="live" id="live" title="Live data from the GitHub API">
+      <span class="dot"></span><span id="liveText">Live</span><span class="sub" id="liveSub"></span>
+    </div>
+    <a class="gh" id="ghLink" href="https://github.com/noburuboer/gta6-no-honor" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>Repo</span>
+    </a>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">Thank you</p>
+    <div class="headline">
+      <img class="face-hero" src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/professional.png" alt="">
+      <span class="bump" id="bump"><span class="stroke red" id="totalWrap" data-text="0"><span id="total">0</span></span></span>
+      <span class="stroke white" data-text="Downloads"><span>Downloads</span></span>
+      <img class="face-hero r" src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/professional.png" alt="">
+    </div>
+    <p class="tag">for playing No Honor</p>
+
+    <div class="milestone">
+      <div class="ms-top"><span id="msLabel">Next milestone</span><b id="msGoal">5,000</b></div>
+      <div class="track-wrap">
+        <div class="track"><div class="fill" id="msFill"></div></div>
+        <img class="ms-face" id="msFace" src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/professional.png" alt="" style="left:0">
+      </div>
+      <div class="ms-sub" id="msSub">Loading…</div>
+    </div>
+
+    <div class="faces" aria-hidden="true">
+      <div class="fx"><img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/professional.png" alt=""></div>
+      <div class="fx x"><img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/hardened.png" alt=""></div>
+      <div class="fx x"><img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/violent.png" alt=""></div>
+      <div class="fx x"><img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/psycho.png" alt=""></div>
+      <div class="fx x"><img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/irredeemable.png" alt=""></div>
+    </div>
+  </section>
+</div>
+
+<main>
+  <section class="stats">
+    <div class="card stat hot">
+      <div class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Since you opened this page</div>
+      <div class="val" id="sSession">+0</div>
+      <div class="hint" id="sSessionHint">watching live</div>
+    </div>
+    <div class="card stat">
+      <div class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Stars</div>
+      <div class="val" id="sStars">–</div>
+    </div>
+    <div class="card stat">
+      <div class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Latest</div>
+      <div class="val" id="sLatest">–</div>
+      <div class="hint" id="sLatestHint"></div>
+    </div>
+    <div class="card stat">
+      <div class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Per day</div>
+      <div class="val" id="sPerDay">–</div>
+      <div class="hint">average since first release</div>
+    </div>
+    <div class="card stat">
+      <div class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Checksum pulls</div>
+      <div class="val" id="sSums">–</div>
+      <div class="hint">SHA256SUMS.txt, not counted above</div>
+    </div>
+  </section>
+
+  <h2>Live <span class="pill" id="histPill">this browser</span></h2>
+  <section class="duo">
+    <div class="card chart-card">
+      <div class="chart-head">
+        <div class="big" id="chartBig">–</div>
+        <div class="note" id="chartNote">The line grows while this page is open, and is saved in this browser.</div>
+      </div>
+      <svg id="chart" viewBox="0 0 700 220" preserveAspectRatio="none" role="img" aria-label="Total downloads over time"></svg>
+    </div>
+    <div class="card feed-card">
+      <h3>New downloads</h3>
+      <ul class="feed" id="feed"></ul>
+      <div class="feed-empty" id="feedEmpty">
+        <img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/professional.png" alt="">
+        Waiting for the next download…
+      </div>
+    </div>
+  </section>
+
+  <h2>Releases <span class="pill" id="relPill">–</span></h2>
+  <section class="releases" id="releases"></section>
+</main>
+
+<footer>
+  <span id="foot">Data: GitHub API</span>
+  <span><a href="https://github.com/noburuboer/gta6-no-honor/releases/latest" target="_blank" rel="noopener" id="dlLink">Download the latest release</a></span>
+</footer>
+
+<div class="toast" id="toast"><img src="https://raw.githubusercontent.com/noburuboer/gta6-no-honor/main/assets/faces/professional.png" alt=""><span id="toastText"></span></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="palm" viewBox="0 0 200 300">
+    <g fill="currentColor">
+      <path d="M96 300C102 230 110 165 103 92h9c9 70 3 140-1 208z"/>
+      <path d="M108 90C80 58 40 58 6 94c38-18 72-16 100 4z"/>
+      <path d="M108 90c28-34 70-36 92-2-32-14-62-10-88 10z"/>
+      <path d="M106 92C92 50 64 22 26 20c36 16 58 40 74 76z"/>
+      <path d="M110 92c14-44 42-70 80-74-34 18-56 44-74 78z"/>
+      <path d="M108 92c-4-34 2-62 18-88-8 30-10 58-12 90z"/>
+      <path d="M106 94c-28-4-52 16-70 48 24-26 48-38 72-40z"/>
+      <path d="M112 94c30-2 52 18 66 46-20-24-44-36-68-38z"/>
+    </g>
+  </symbol>
+</svg>
+
+<script>
+(() => {
+  // Repo can be changed with ?repo=owner/name
+  const params = new URLSearchParams(location.search);
+  const REPO = (params.get('repo') || 'noburuboer/gta6-no-honor').replace(/^\/+|\/+$/g, '');
+  const API = 'https://api.github.com/repos/' + REPO;
+  const STORE = 'nh-live:' + REPO;
+  const MAX_POINTS = 3000;
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const isSum = name => /sha256|checksum|\.sha\d*$|sums?\.txt$/i.test(name);
+
+  // ---------- persistent state ----------
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
+  let history = Array.isArray(saved.history) ? saved.history : [];
+  const save = () => {
+    try { localStorage.setItem(STORE, JSON.stringify({ history, releases: lastReleases, repo: lastRepo })); } catch (e) {}
+  };
+
+  // ---------- GitHub fetch with ETag (304 answers do not use the rate limit) ----------
+  const etags = {}, cache = {};
+  let rate = { remaining: null, reset: null };
+  async function gh(path) {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (etags[path]) headers['If-None-Match'] = etags[path];
+    const r = await fetch(API + path, { headers });
+    const rem = r.headers.get('x-ratelimit-remaining'), rst = r.headers.get('x-ratelimit-reset');
+    if (rem !== null) rate = { remaining: +rem, reset: +rst };
+    if (r.status === 304) return cache[path];
+    if (!r.ok) {
+      const err = new Error(r.status === 403 || r.status === 429 ? 'rate' : 'http ' + r.status);
+      err.status = r.status; throw err;
+    }
+    etags[path] = r.headers.get('etag');
+    return (cache[path] = await r.json());
+  }
+
+  // ---------- render helpers ----------
+  let shownTotal = 0, sessionStart = null, lastReleases = saved.releases || null, lastRepo = saved.repo || null;
+  let prevAssets = null;
+
+  function animateNumber(el, from, to, dur = 1100) {
+    if (from === to) { el.textContent = fmt(to); el.parentNode.dataset.text = fmt(to); return; }
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      const v = Math.round(from + (to - from) * e);
+      el.textContent = fmt(v); el.parentNode.dataset.text = fmt(v);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function plusBurst(n) {
+    const s = document.createElement('span');
+    s.className = 'plus'; s.textContent = '+' + n;
+    $('bump').appendChild(s);
+    setTimeout(() => s.remove(), 2500);
+  }
+
+  let toastTimer;
+  function toast(text) {
+    $('toastText').textContent = text;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 4200);
+  }
+
+  function relTime(iso) {
+    const d = (Date.now() - new Date(iso)) / 1000;
+    if (d < 3600) return Math.max(1, Math.round(d / 60)) + ' min ago';
+    if (d < 86400) return Math.round(d / 3600) + ' h ago';
+    const days = Math.round(d / 86400);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
+  const clock = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  function summarize(releases) {
+    let total = 0, sums = 0;
+    const assets = {};
+    for (const r of releases) {
+      if (r.draft) continue;
+      for (const a of r.assets) {
+        assets[a.id] = { name: a.name, count: a.download_count, tag: r.tag_name };
+        if (isSum(a.name)) sums += a.download_count; else total += a.download_count;
+      }
+    }
+    return { total, sums, assets };
+  }
+
+  // ---------- main render ----------
+  function render(releases, repo, fromCache) {
+    const rels = releases.filter(r => !r.draft);
+    const { total, sums, assets } = summarize(rels);
+
+    // hero number
+    animateNumber($('total'), shownTotal, total, shownTotal ? 900 : 1600);
+    if (!fromCache && sessionStart !== null && total > shownTotal && shownTotal > 0) plusBurst(total - shownTotal);
+    shownTotal = total;
+    if (!fromCache && sessionStart === null) sessionStart = total;
+
+    // milestone (every 1,000)
+    const step = total >= 2000 ? 1000 : 500;
+    const prev = Math.floor(total / step) * step;
+    const goal = prev + step;
+    const pct = (total - prev) / step * 100;
+    $('msGoal').textContent = fmt(goal);
+    $('msFill').style.width = pct + '%';
+    $('msFace').style.left = 'calc(' + pct + '% * 0.94 + 3%)';
+    $('msSub').textContent = fmt(goal - total) + ' to go · ' + fmt(prev) + ' reached';
+
+    // stats
+    if (sessionStart !== null) {
+      const s = total - sessionStart;
+      $('sSession').textContent = '+' + fmt(s);
+      $('sSessionHint').textContent = s ? 'downloads while you watched' : 'watching live';
+    }
+    $('sSums').textContent = fmt(sums);
+    const latest = rels.find(r => !r.prerelease) || rels[0];
+    if (latest) {
+      $('sLatest').textContent = latest.tag_name;
+      $('sLatestHint').textContent = 'released ' + relTime(latest.published_at);
+    }
+    const first = rels.reduce((m, r) => (!m || r.published_at < m ? r.published_at : m), null);
+    if (first) {
+      const days = Math.max((Date.now() - new Date(first)) / 86400000, 1 / 24);
+      $('sPerDay').textContent = fmt(Math.round(total / days));
+    }
+    if (repo) {
+      $('sStars').textContent = fmt(repo.stargazers_count);
+      $('repoName').textContent = repo.name.replace(/^gta6-/, '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      document.title = $('repoName').textContent + ' Downloads';
+    }
+    $('relPill').textContent = rels.length + (rels.length === 1 ? ' release' : ' releases');
+
+    // feed: what changed since the last poll
+    if (!fromCache && prevAssets) {
+      const changes = [];
+      for (const id in assets) {
+        const before = prevAssets[id] ? prevAssets[id].count : 0;
+        const d = assets[id].count - before;
+        if (d > 0 && !isSum(assets[id].name)) changes.push({ id, name: assets[id].name, d });
+      }
+      if (changes.length) {
+        const now = Date.now();
+        changes.forEach(c => addFeed(c.d, c.name, now));
+        const sumD = changes.reduce((a, c) => a + c.d, 0);
+        toast('+' + sumD + (sumD === 1 ? ' new download' : ' new downloads') + ' · ' + changes[0].name);
+        changes.forEach(c => {
+          const el = document.querySelector('.asset[data-id="' + c.id + '"]');
+          if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+        });
+      }
+    }
+    if (!fromCache) prevAssets = assets;
+
+    renderReleases(rels, assets);
+
+    // history
+    if (!fromCache) {
+      const now = Date.now();
+      const last = history[history.length - 1];
+      if (!last || last[1] !== total || now - last[0] > 10 * 60 * 1000) {
+        history.push([now, total]);
+        if (history.length > MAX_POINTS) history = history.slice(-MAX_POINTS);
+      }
+      lastReleases = releases; lastRepo = repo || lastRepo;
+      save();
+    }
+    drawChart(total);
+  }
+
+  function addFeed(n, name, ts) {
+    $('feedEmpty').style.display = 'none';
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="n"></span><span class="f"></span><span class="t"></span>';
+    li.querySelector('.n').textContent = '+' + n;
+    li.querySelector('.f').textContent = name;
+    li.querySelector('.f').title = name;
+    li.querySelector('.t').textContent = clock(ts);
+    $('feed').prepend(li);
+    while ($('feed').children.length > 40) $('feed').lastChild.remove();
+  }
+
+  function renderReleases(rels, assets) {
+    const box = $('releases');
+    const max = Math.max(1, ...rels.flatMap(r => r.assets.map(a => a.download_count)));
+    const latestId = (rels.find(r => !r.prerelease) || {}).id;
+    // rebuild only structure if releases changed, else update numbers
+    const sig = rels.map(r => r.id + ':' + r.assets.map(a => a.id).join(',')).join('|');
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      box.innerHTML = '';
+      for (const r of rels) {
+        const card = document.createElement('article');
+        card.className = 'card rel';
+        card.innerHTML =
+          '<div class="rel-side"><div class="ver"></div><div class="tags"></div><div class="date"></div>' +
+          '<div class="sum"><span>downloads</span><b></b></div></div>' +
+          '<div><p class="rel-title"><a target="_blank" rel="noopener"></a></p><div class="assets"></div></div>';
+        card.querySelector('.ver').textContent = r.tag_name;
+        if (r.id === latestId) card.querySelector('.tags').innerHTML = '<span class="badge">Latest</span>';
+        else if (r.prerelease) card.querySelector('.tags').innerHTML = '<span class="badge" style="background:var(--plum)">Pre-release</span>';
+        card.querySelector('.date').textContent = new Date(r.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + relTime(r.published_at);
+        const a = card.querySelector('.rel-title a');
+        a.textContent = r.name || r.tag_name; a.href = r.html_url;
+        const list = card.querySelector('.assets');
+        const sorted = [...r.assets].sort((x, y) => (isSum(x.name) - isSum(y.name)) || y.download_count - x.download_count);
+        for (const as of sorted) {
+          const row = document.createElement('div');
+          row.className = 'asset' + (isSum(as.name) ? ' dim' : '');
+          row.dataset.id = as.id;
+          row.innerHTML = '<div class="an"><span class="nm"></span></div><div class="ac"></div><div class="ab"><i></i></div>';
+          row.querySelector('.nm').textContent = as.name;
+          const kind = isSum(as.name) ? 'checksum' : /easy/i.test(as.name) ? 'easy setup' : /\.zip$/i.test(as.name) ? 'manual' : '';
+          if (kind) {
+            const em = document.createElement('em');
+            em.textContent = kind; if (kind === 'easy setup') em.className = 'easy';
+            row.querySelector('.an').appendChild(em);
+          }
+          list.appendChild(row);
+        }
+        card.dataset.rid = r.id;
+        box.appendChild(card);
+      }
+    }
+    for (const r of rels) {
+      const card = box.querySelector('[data-rid="' + r.id + '"]');
+      if (!card) continue;
+      let sum = 0;
+      for (const as of r.assets) {
+        if (!isSum(as.name)) sum += as.download_count;
+        const row = card.querySelector('.asset[data-id="' + as.id + '"]');
+        if (!row) continue;
+        row.querySelector('.ac').textContent = fmt(as.download_count);
+        row.querySelector('.ab i').style.width = (as.download_count / max * 100) + '%';
+      }
+      card.querySelector('.sum b').textContent = fmt(sum);
+    }
+  }
+
+  // ---------- chart ----------
+  function drawChart(total) {
+    const svg = $('chart');
+    const W = 700, H = 220, P = { l: 6, r: 6, t: 14, b: 26 };
+    const pts = history.slice();
+    const now = Date.now();
+    if (pts.length) pts.push([now, total]);
+    const firstTs = pts.length ? pts[0][0] : now;
+    const span = now - firstTs;
+    $('histPill').textContent = pts.length > 1 && span > 60000 ? 'last ' + spanText(span) : 'this browser';
+
+    if (pts.length < 2 || span < 1000) {
+      svg.innerHTML = '<text class="chart-empty" x="350" y="110" text-anchor="middle">Collecting live data…</text>';
+      $('chartBig').textContent = fmt(total);
+      return;
+    }
+    const minV = Math.min(...pts.map(p => p[1])), maxV = Math.max(...pts.map(p => p[1]));
+    const pad = Math.max(2, Math.round((maxV - minV) * 0.15));
+    const lo = Math.max(0, minV - pad), hi = maxV + pad;
+    const x = t => P.l + (t - firstTs) / span * (W - P.l - P.r);
+    const y = v => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+    let d = 'M' + x(pts[0][0]).toFixed(1) + ',' + y(pts[0][1]).toFixed(1);
+    for (let i = 1; i < pts.length; i++) {
+      d += 'H' + x(pts[i][0]).toFixed(1) + 'V' + y(pts[i][1]).toFixed(1); // step line: counts only jump
+    }
+    const area = d + 'V' + (H - P.b) + 'H' + x(pts[0][0]).toFixed(1) + 'Z';
+    const gained = total - pts[0][1];
+    $('chartBig').textContent = '+' + fmt(gained);
+    $('chartNote').textContent = 'in the last ' + spanText(span) + ' (tracked by this browser)';
+    const grid = [0.25, 0.5, 0.75].map(f => {
+      const gy = P.t + f * (H - P.t - P.b);
+      return '<line x1="0" x2="' + W + '" y1="' + gy + '" y2="' + gy + '" stroke="rgba(255,255,255,.06)" stroke-dasharray="4 6"/>';
+    }).join('');
+    const lx = x(now), ly = y(total);
+    svg.innerHTML =
+      '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8774f" stop-opacity=".55"/><stop offset="1" stop-color="#6b1f6e" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b2c72"/><stop offset=".6" stop-color="#ff3344"/><stop offset="1" stop-color="#f4a463"/></linearGradient></defs>' +
+      grid +
+      '<path d="' + area + '" fill="url(#ga)"/>' +
+      '<path d="' + d + '" fill="none" stroke="url(#gl)" stroke-width="3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<circle cx="' + lx + '" cy="' + ly + '" r="6" fill="#ffd36b" stroke="#1d0b24" stroke-width="3" vector-effect="non-scaling-stroke"/>' +
+      '<text x="' + P.l + '" y="' + (H - 6) + '" fill="#c7a9cf" font-size="12" font-family="Barlow">' + clockOrDate(firstTs) + '</text>' +
+      '<text x="' + (W - P.r) + '" y="' + (H - 6) + '" fill="#c7a9cf" font-size="12" font-family="Barlow" text-anchor="end">now</text>';
+  }
+  function spanText(ms) {
+    const m = ms / 60000;
+    if (m < 60) return Math.max(1, Math.round(m)) + ' min';
+    const h = m / 60;
+    if (h < 48) return Math.round(h) + ' h';
+    return Math.round(h / 24) + ' days';
+  }
+  const clockOrDate = ts => (Date.now() - ts > 86400000)
+    ? new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    : clock(ts);
+
+  // ---------- polling (spends the 60/h anonymous limit evenly) ----------
+  let tick = 0, nextAt = 0, lastOk = 0, timer;
+  function nextDelay() {
+    const now = Date.now() / 1000;
+    if (rate.remaining === null) return 60000;
+    const left = Math.max(rate.reset - now, 30);
+    if (rate.remaining <= 3) return (left + 5) * 1000;
+    const d = left / (rate.remaining - 3);
+    return Math.min(300, Math.max(30, d)) * 1000;
+  }
+  async function poll() {
+    try {
+      const needRepo = tick % 6 === 0;
+      const [releases, repo] = await Promise.all([
+        gh('/releases?per_page=100'),
+        needRepo ? gh('') : Promise.resolve(cache[''])
+      ]);
+      tick++;
+      lastOk = Date.now();
+      $('live').classList.remove('err');
+      $('liveText').textContent = 'Live';
+      render(releases, repo, false);
+    } catch (e) {
+      $('live').classList.add('err');
+      if (e.message === 'rate') {
+        $('liveText').textContent = 'Paused';
+        if (rate.reset) $('liveSub').textContent = 'GitHub limit, back ' + clock(rate.reset * 1000);
+      } else {
+        $('liveText').textContent = 'Offline';
+      }
+    }
+    const delay = nextDelay();
+    nextAt = Date.now() + delay;
+    clearTimeout(timer);
+    timer = setTimeout(poll, delay);
+  }
+
+  // countdown + footer
+  setInterval(() => {
+    const s = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+    if (!$('live').classList.contains('err')) $('liveSub').textContent = nextAt ? 'next ' + s + 's' : '';
+    const parts = ['Data: GitHub API · ' + REPO];
+    if (lastOk) parts.push('updated ' + new Date(lastOk).toLocaleTimeString());
+    if (rate.remaining !== null) parts.push(rate.remaining + ' API calls left this hour');
+    $('foot').textContent = parts.join(' · ');
+  }, 1000);
+
+  // refresh right away when the tab comes back
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastOk > 30000 && (rate.remaining === null || rate.remaining > 3)) {
+      clearTimeout(timer); poll();
+    }
+  });
+
+  // links follow ?repo=
+  $('ghLink').href = 'https://github.com/' + REPO;
+  $('dlLink').href = 'https://github.com/' + REPO + '/releases/latest';
+
+  // paint saved data instantly, then go live
+  if (lastReleases) render(lastReleases, lastRepo, true);
+  poll();
+})();
+</script>
+</body>
+</html>
