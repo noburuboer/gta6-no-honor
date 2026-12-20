@@ -4,7 +4,7 @@
 
 <p align="center">A <a href="https://github.com/letilav0/VISE">VISE</a> mod for GTA VI's honor system, the <b>criminal profile</b>.<br>It works on every PC port VISE supports (VODKA, LarpCity, Larp-AMD, VIctory-Bogdy, GIMZZY, ReVive, Kelvaroq, xmem on Linux, ...) and comes with a one-click Easy Setup.</p>
 
-<p align="center"><a href="https://github.com/noburuboer/gta6-no-honor/releases/latest"><b>Download the latest release</b></a></p>
+<p align="center"><a href="https://github.com/noburuboer/gta6-no-honor/releases/latest"><b>Download the latest release</b></a> · <a href="https://portwatch-vi.xyz/mods/#no-honor">Did it work? Tell PortWatch</a></p>
 
 ## What it does
 
@@ -45,6 +45,10 @@ Every PC port VISE supports, with any launcher or none. All it needs is GTA VI *
 | **VIctory-xmem / xmem**, **PengVIn** (Linux) | Install VISE with its `Install-VISE.sh`, then run `./install-linux.sh` from the release |
 
 The Easy Setup also looks where these launchers keep their builds: VODKA Launcher, AmericasLauncher, VIctory-Bogdy Launcher, Ignition, XSEmu, VILauncher, ViceLauncher, MiniXS Launcher and LARP Launcher. Tested in the game on VODKA; the other ports run the same VISE and the same game build.
+
+## Did it work on your port?
+
+Tell other players on **[No Honor on PortWatch](https://portwatch-vi.xyz/mods/#no-honor)**: click **Did it work?**, pick the build you played on and answer. PortWatch asks you once to save your PC in **Lab › My PC** first. Every answer puts your port on the mod's compatibility list, so others know it works there before they download it.
 
 ## Install
 

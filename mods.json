@@ -3,7 +3,7 @@
   "id": "no-honor",
   "name": "No Honor",
   "description": "Jason and Lucia always have the Professional criminal profile (GTA VI's honor system). Killing never changes it, and breaking points (Irredeemable included) are cleared. Switch it off in VISE Menu (Insert or F4) > Extensions & Custom Menus > No Honor.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "noburu",
   "type": "luau",
   "target_build": "1.0.2.1",
