@@ -22,4 +22,6 @@ To uninstall, delete the file. Your saves keep the profile the mod last held.
 
 If Honor Editor is installed too, Honor Editor decides and No Honor waits.
 
+Did it work on your port? Say so on PortWatch (https://portwatch-vi.xyz/mods/#no-honor, **Did it work?**): your answer tells other players which ports it works on.
+
 By **noburu** (Fluxer: noburu#5904): https://github.com/noburuboer/gta6-no-honor
