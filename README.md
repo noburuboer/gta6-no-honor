@@ -8,7 +8,7 @@
 
 <p align="center"><img src="assets/milestone-5000.png" alt="Thank you for 5,000 downloads" width="75%"></p>
 
-<p align="center"><sub>Thank you to everyone who downloaded it, starred it and told others. Found a bug or have an idea? <a href="https://github.com/noburuboer/gta6-no-honor/issues">Open an issue</a> or message <b>noburu#5904</b> on Fluxer.</sub></p>
+<p align="center"><sub>Thank you to everyone who downloaded it, starred it and told others. If it helped you, a ⭐ on GitHub helps other players find it. Found a bug or have an idea? <a href="https://github.com/noburuboer/gta6-no-honor/issues">Open an issue</a> or message <b>noburu#5904</b> on Fluxer.</sub></p>
 
 ## What it does
 
