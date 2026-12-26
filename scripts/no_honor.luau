@@ -1,4 +1,4 @@
--- No Honor 1.1.0: Jason and Lucia always have the Professional criminal
+-- No Honor 1.1.1: Jason and Lucia always have the Professional criminal
 -- profile, GTA VI's honor system. Killing someone, or anything else the game
 -- counts against them, never changes it, and their breaking points
 -- (Irredeemable included) are cleared. A VISE Luau script for GTA VI 1.0.2.1.
@@ -10,7 +10,7 @@
 -- By noburu (Fluxer: noburu#5904). https://github.com/noburuboer/gta6-no-honor
 
 local EDITION = "no_honor"
-local VERSION = "1.1.0"
+local VERSION = "1.1.1"
 
 -- Settings: what the mod starts with. The menu's switch, once used, wins (it
 -- is remembered).
