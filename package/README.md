@@ -18,6 +18,12 @@ Open **VISE Menu (Insert or F4) › Extensions & Custom Menus › No Honor**:
 - **Keep both Professional**: on or off. When it is off, the game's own profile carries on from where it is.
 - **Show the profiles**: shows both characters' score, level and breaking points. These also go to `vise.log`.
 
+## Hide the pop-ups
+
+The game still shows a small emoji on the right when you do something bad. With No Honor on, it changes nothing: Jason and Lucia stay Professional.
+
+To hide it, open this in the game: **Settings › UI › HUD Notifications › Criminal Profile › Off**.
+
 To uninstall, delete the file. Your saves keep the profile the mod last held.
 
 If Honor Editor is installed too, Honor Editor decides and No Honor waits.
